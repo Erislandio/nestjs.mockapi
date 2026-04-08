@@ -1,0 +1,57 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  password  String   // Lembre-se de usar bcrypt/argon2
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  projects  Project[]
+}
+
+model Project {
+  id        String   @id @default(uuid())
+  name      String
+  description String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  prefix    String   @unique
+  endpoints Endpoint[]
+}
+
+model Endpoint {
+  id        String   @id @default(uuid())
+  path      String
+  method    String
+  isArray   Boolean  @default(false)
+  quantity  Int      @default(10)
+  projectId String
+  project   Project  @relation(fields: [projectId], references: [id])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  schemas   Schema[]
+}
+
+model Schema {
+  id         String   @id @default(uuid())
+  name       String
+  type       String
+  fakerMethod String
+  endpointId String
+  endpoint   Endpoint @relation(fields: [endpointId], references: [id])
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
